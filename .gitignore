@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+casino.db
+casino.db-*
+.idea/
+.venv/
+venv/

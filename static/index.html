@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Néon Palace – Casino démo</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="entete" class="entete"></header>
+
+<main class="accueil">
+  <section class="hero">
+    <div class="hero-texte">
+      <span class="pastille">🎄 Nouveau : La Hotte Magique</span>
+      <h1>Bienvenue au <span class="neon">Néon Palace</span></h1>
+      <p>Le casino de démonstration : machines à sous, bonus et classement…
+        avec <b>1 000 crédits fictifs</b> offerts. Aucun argent réel, juste du fun.</p>
+      <div class="hero-actions">
+        <a class="btn-or" href="/jeu/hotte-magique">JOUER MAINTENANT</a>
+        <button class="btn" id="hero-inscription" hidden>Créer un compte</button>
+      </div>
+    </div>
+    <a class="hero-visuel" href="/jeu/hotte-magique" aria-label="Jouer à La Hotte Magique">
+      <div class="mini-grille">
+        <span>🎅</span><span>⭐</span><span>🎁</span>
+        <span>🦌</span><span>🎅</span><span>🔔</span>
+        <span>⛄</span><span>🎁</span><span>🎅</span>
+      </div>
+    </a>
+  </section>
+
+  <section id="jeux">
+    <h2 class="titre-section">🎰 Les jeux</h2>
+    <div class="jeux">
+      <a class="tuile-jeu dispo" href="/jeu/hotte-magique" style="--c1:#c3002f;--c2:#3a0a5e">
+        <span class="badge">NOUVEAU</span>
+        <span class="tuile-ico">🎅</span>
+        <b>La Hotte Magique</b>
+        <small>Machine à sous · 10 lignes · Achat de bonus</small>
+        <span class="tuile-jouer">JOUER</span>
+      </a>
+      <div class="tuile-jeu" style="--c1:#007a5a;--c2:#08233d"><span class="badge gris">BIENTÔT</span><span class="tuile-ico">🎡</span><b>Roulette</b><small>Européenne</small></div>
+      <div class="tuile-jeu" style="--c1:#1b5e20;--c2:#0b1f10"><span class="badge gris">BIENTÔT</span><span class="tuile-ico">🃏</span><b>Blackjack</b><small>Bats le croupier</small></div>
+      <div class="tuile-jeu" style="--c1:#ff6a00;--c2:#3d0b4f"><span class="badge gris">BIENTÔT</span><span class="tuile-ico">🚀</span><b>Crash</b><small>Encaisse avant l'explosion</small></div>
+      <div class="tuile-jeu" style="--c1:#2457ff;--c2:#120b3d"><span class="badge gris">BIENTÔT</span><span class="tuile-ico">💣</span><b>Mines</b><small>Évite les bombes</small></div>
+      <div class="tuile-jeu" style="--c1:#d6249f;--c2:#2b0b3d"><span class="badge gris">BIENTÔT</span><span class="tuile-ico">🔮</span><b>Plinko</b><small>Laisse tomber la bille</small></div>
+    </div>
+  </section>
+
+  <section id="classement">
+    <h2 class="titre-section">🏆 Classement</h2>
+    <div class="tableau-conteneur">
+      <table class="tableau">
+        <thead><tr><th>#</th><th>Joueur</th><th>Crédits</th><th>Meilleur gain</th><th>Parties</th></tr></thead>
+        <tbody id="classement-corps"><tr><td colspan="5">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <b>Néon Palace</b> est un projet de démonstration : tous les crédits sont <b>fictifs</b>,
+  ils ne s'achètent pas et ne se retirent pas. Aucun argent réel n'est en jeu.
+</footer>
+
+<script src="/static/commun.js"></script>
+<script>
+  (async () => {
+    const j = await Casino.init();
+    if (!j) {
+      const b = $("#hero-inscription");
+      b.hidden = false;
+      b.onclick = () => Casino.ouvrirConnexion("inscription");
+    }
+    const lignes = await API("/api/classement");
+    const medailles = ["🥇", "🥈", "🥉"];
+    $("#classement-corps").innerHTML = lignes.length ? lignes.map((l, i) => `
+      <tr class="${j && l.pseudo === j.pseudo ? "moi" : ""}">
+        <td>${medailles[i] || i + 1}</td>
+        <td>${l.pseudo.replace(/[<>&]/g, "")}</td>
+        <td class="or">${fmt(l.credits)}</td>
+        <td>${fmt(l.meilleur_gain)}</td>
+        <td>${fmt(l.parties)}</td>
+      </tr>`).join("") : `<tr><td colspan="5">Personne n'a encore joué… sois le premier !</td></tr>`;
+  })();
+</script>
+</body>
+</html>

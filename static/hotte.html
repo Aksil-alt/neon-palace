@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Hotte Magique – Néon Palace</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="page-hotte">
+<header id="entete" class="entete"></header>
+<div id="neige" aria-hidden="true"></div>
+
+<main class="zone-jeu">
+  <div class="machine">
+    <h1 class="titre-jeu titre-or">LA HOTTE MAGIQUE</h1>
+    <div class="bandeau" id="bandeau">Aligne 3 symboles ou plus de gauche à droite !</div>
+
+    <div class="cadre">
+      <div class="grille" id="grille"></div>
+      <svg class="calque-lignes" id="calque-lignes"></svg>
+    </div>
+
+    <div class="controles">
+      <button class="btn-bonus" id="btn-bonus"><span>BONUS</span><small id="bonus-label">ACHAT</small></button>
+
+      <div class="bloc-mise">
+        <small>MISE</small>
+        <div class="mise-ligne">
+          <button id="mise-moins" aria-label="Baisser la mise">−</button>
+          <b id="mise">20</b>
+          <button id="mise-plus" aria-label="Augmenter la mise">+</button>
+        </div>
+        <small id="cout" class="cout"></small>
+      </div>
+
+      <button class="btn-lancer" id="btn-lancer" aria-label="Lancer">⟳</button>
+
+      <div class="bloc-gain">
+        <small>GAIN</small>
+        <b id="gain">0</b>
+      </div>
+
+      <div class="petits-boutons">
+        <div class="auto-conteneur">
+          <button class="rond" id="btn-auto" title="Tours automatiques">AUTO</button>
+          <div class="menu-auto" id="menu-auto" hidden>
+            <button data-n="10">10</button><button data-n="25">25</button><button data-n="50">50</button>
+            <button data-n="100">100</button><button data-n="Infinity">∞</button>
+          </div>
+        </div>
+        <button class="rond" id="btn-turbo" title="Mode turbo">⚡</button>
+        <button class="rond" id="btn-son" title="Son">🔊</button>
+        <button class="rond" id="btn-info" title="Règles et gains">i</button>
+      </div>
+    </div>
+    <p class="mention-jeu">Crédits fictifs · Espace = lancer · Démo sans argent réel</p>
+  </div>
+</main>
+
+<div id="overlay" class="overlay" hidden></div>
+
+<script src="/static/commun.js"></script>
+<script src="/static/hotte.js"></script>
+</body>
+</html>

@@ -16,7 +16,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import donnees as db
-from jeux import hotte_magique as hotte
+from jeux import blackjack, crash, hotte_magique as hotte, mines, plinko, roulette
+from jeux.commun import ErreurJeu
 
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(DOSSIER, "static")
@@ -32,9 +33,15 @@ def page_accueil():
     return FileResponse(os.path.join(STATIC, "index.html"))
 
 
-@app.get("/jeu/hotte-magique", include_in_schema=False)
-def page_hotte():
-    return FileResponse(os.path.join(STATIC, "hotte.html"))
+PAGES_JEUX = {"hotte-magique": "hotte.html", "roulette": "roulette.html", "blackjack": "blackjack.html",
+              "crash": "crash.html", "mines": "mines.html", "plinko": "plinko.html"}
+
+
+@app.get("/jeu/{nom}", include_in_schema=False)
+def page_jeu(nom: str):
+    if nom not in PAGES_JEUX:
+        raise HTTPException(404, "Jeu introuvable.")
+    return FileResponse(os.path.join(STATIC, PAGES_JEUX[nom]))
 
 
 # ------------------------------------------------------------ comptes
@@ -106,8 +113,9 @@ def recharger(request: Request):
         j = joueur_requis(request)
         if j["credits"] >= db.SEUIL_RECHARGE:
             raise HTTPException(400, f"Recharge possible sous {db.SEUIL_RECHARGE} crédits.")
-        if hotte.bonus_en_cours(j["etat"].get("hotte", {})):
-            raise HTTPException(400, "Termine d'abord ton bonus en cours.")
+        if any(isinstance(e, dict) and any(e.get(k) for k in ("fs", "atelier", "main", "partie"))
+               for e in j["etat"].values()):
+            raise HTTPException(400, "Termine d'abord ta partie en cours.")
         db.sauver(j["id"], db.CREDITS_DEPART, j["etat"])
     return {"credits": db.CREDITS_DEPART}
 
@@ -144,17 +152,25 @@ def hotte_etat(request: Request):
     return {"credits": j["credits"], **hotte.etat_public(etat)}
 
 
-def _action_hotte(request, fonction, *args):
-    """Lit le joueur, applique l'action du jeu et sauvegarde, le tout sous verrou."""
+def _action(request, jeu, fonction, *args):
+    """Lit le joueur, applique l'action du jeu et sauvegarde, le tout sous verrou
+    (impossible de miser deux fois les mêmes crédits en cliquant très vite)."""
     with db.VERROU:
         j = joueur_requis(request)
-        etat = j["etat"].setdefault("hotte", hotte.etat_vide())
+        etat = j["etat"].setdefault(jeu, {})
         try:
             credits, rep = fonction(etat, j["credits"], *args)
-        except hotte.ErreurJeu as e:
+        except ErreurJeu as e:
             raise HTTPException(400, str(e))
         db.sauver(j["id"], credits, j["etat"])
-        return j["id"], rep
+    partie = rep.pop("partie", None) if isinstance(rep, dict) else None
+    if partie:  # une manche vient de se terminer : on la note pour le classement
+        db.noter_partie(j["id"], jeu, "manche", partie["mise"], partie["gain"])
+    return j["id"], rep
+
+
+def _action_hotte(request, fonction, *args):
+    return _action(request, "hotte", fonction, *args)
 
 
 @app.post("/api/hotte/lancer")
@@ -177,6 +193,120 @@ def hotte_atelier(d: Ouverture, request: Request):
     if rep["fini"]:
         db.noter_partie(joueur_id, "hotte", "atelier", 0, rep["gain"])
     return rep
+
+
+def _lire_etat(request, jeu):
+    j = joueur_requis(request)
+    return j["etat"].get(jeu) or {}, j["credits"]
+
+
+# ------------------------------------------------------------ Roulette
+class ParisRoulette(BaseModel):
+    paris: dict[str, int]
+
+
+@app.get("/api/roulette/etat")
+def roulette_etat(request: Request):
+    etat, credits = _lire_etat(request, "roulette")
+    return {"credits": credits, "historique": etat.get("historique", [])}
+
+
+@app.post("/api/roulette/tourner")
+def roulette_tourner(d: ParisRoulette, request: Request):
+    return _action(request, "roulette", roulette.tourner, d.paris)[1]
+
+
+# ------------------------------------------------------------ Blackjack
+class Mise(BaseModel):
+    mise: int
+
+
+class ActionBJ(BaseModel):
+    action: str
+
+
+@app.get("/api/blackjack/etat")
+def blackjack_etat(request: Request):
+    etat, credits = _lire_etat(request, "blackjack")
+    return {"credits": credits, "main": blackjack.etat_public(etat, credits)}
+
+
+@app.post("/api/blackjack/donner")
+def blackjack_donner(d: Mise, request: Request):
+    return _action(request, "blackjack", blackjack.donner, d.mise)[1]
+
+
+@app.post("/api/blackjack/action")
+def blackjack_action(d: ActionBJ, request: Request):
+    return _action(request, "blackjack", blackjack.action, d.action)[1]
+
+
+# ------------------------------------------------------------ Crash
+class LancerCrash(BaseModel):
+    mise: int
+    auto: float | None = None
+
+
+@app.get("/api/crash/suivi")
+def crash_suivi(request: Request):
+    return _action(request, "crash", crash.suivre)[1]
+
+
+@app.post("/api/crash/lancer")
+def crash_lancer(d: LancerCrash, request: Request):
+    return _action(request, "crash", crash.lancer, d.mise, d.auto)[1]
+
+
+@app.post("/api/crash/encaisser")
+def crash_encaisser(request: Request):
+    return _action(request, "crash", crash.suivre, True)[1]
+
+
+# ------------------------------------------------------------ Mines
+class CommencerMines(BaseModel):
+    mise: int
+    mines: int
+
+
+class CaseMines(BaseModel):
+    case: int
+
+
+@app.get("/api/mines/etat")
+def mines_etat(request: Request):
+    etat, credits = _lire_etat(request, "mines")
+    return {"credits": credits, "partie": mines.etat_public(etat, credits)}
+
+
+@app.post("/api/mines/commencer")
+def mines_commencer(d: CommencerMines, request: Request):
+    return _action(request, "mines", mines.commencer, d.mise, d.mines)[1]
+
+
+@app.post("/api/mines/reveler")
+def mines_reveler(d: CaseMines, request: Request):
+    return _action(request, "mines", mines.reveler, d.case)[1]
+
+
+@app.post("/api/mines/encaisser")
+def mines_encaisser(request: Request):
+    return _action(request, "mines", mines.encaisser)[1]
+
+
+# ------------------------------------------------------------ Plinko
+class LacherPlinko(BaseModel):
+    mise: int
+    risque: str
+
+
+@app.get("/api/plinko/infos")
+def plinko_infos():
+    return {"rangees": plinko.RANGEES, "tables": plinko.TABLES}
+
+
+@app.post("/api/plinko/lacher")
+def plinko_lacher(d: LacherPlinko, request: Request):
+    return _action(request, "plinko", plinko.lacher, d.mise, d.risque)[1]
 
 
 if __name__ == "__main__":

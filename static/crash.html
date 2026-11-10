@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crash – Néon Palace</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/jeux.css">
+</head>
+<body>
+<header id="entete" class="entete"></header>
+<main class="page-jeu">
+  <div class="jeu-titre"><a class="retour" href="/">← Lobby</a><h1 class="titre-or">CRASH</h1></div>
+  <div class="disposition">
+    <aside class="panneau">
+      <div id="mise"></div>
+      <div>
+        <span class="etiquette">Encaissement auto (optionnel)</span>
+        <div class="champ-ligne"><span class="piece-ico">🎯</span><input id="auto" type="number" min="1.01" step="0.01" placeholder="ex : 2.00" inputmode="decimal"><span style="padding-right:10px;color:var(--doux)">×</span></div>
+      </div>
+      <button class="btn-jouer" id="jouer">MISER</button>
+      <div class="info-ligne"><span>Gain si tu encaisses</span><b id="potentiel">—</b></div>
+      <p class="petit-texte">La fusée décolle et le multiplicateur grimpe… Encaisse avant qu'elle n'explose !<br>
+        Elle peut exploser à tout moment, même à 1,00×. Taux de retour : 97 %.<br>
+        <b>Espace</b> = miser / encaisser.</p>
+    </aside>
+    <section class="scene scene-crash" id="scene">
+      <div class="crash-hist"><div class="historique" id="hist"></div></div>
+      <canvas id="toile"></canvas>
+      <div class="crash-mult" id="mult">1,00×<small>Place ta mise pour décoller</small></div>
+    </section>
+  </div>
+</main>
+<footer class="pied">Crédits fictifs uniquement — aucun argent réel.</footer>
+<script src="/static/commun.js"></script>
+<script src="/static/crash.js"></script>
+</body>
+</html>

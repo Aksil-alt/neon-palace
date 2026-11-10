@@ -221,8 +221,7 @@ def simuler(n=200_000, mise=100):
 # L'état d'un joueur (bonus en cours) est un dict JSON stocké en base :
 #   {"fs": None | {...tours gratuits...}, "atelier": None | {...}}
 
-class ErreurJeu(Exception):
-    """Action refusée (mise invalide, pas assez de crédits...)."""
+from .commun import ErreurJeu  # noqa: E402  (exception partagée par tous les jeux)
 
 
 def etat_vide():

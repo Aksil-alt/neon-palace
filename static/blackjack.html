@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blackjack – Néon Palace</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/jeux.css">
+</head>
+<body>
+<header id="entete" class="entete"></header>
+<main class="page-jeu">
+  <div class="jeu-titre"><a class="retour" href="/">← Lobby</a><h1 class="titre-or">BLACKJACK</h1></div>
+  <div class="disposition">
+    <aside class="panneau">
+      <div id="mise"></div>
+      <button class="btn-jouer" id="donner">DISTRIBUER</button>
+      <div class="btns-ligne" id="actions" hidden>
+        <button class="btn-jouer bleu" id="tirer">TIRER</button>
+        <button class="btn-jouer violet" id="rester">RESTER</button>
+      </div>
+      <button class="btn-jouer or" id="doubler" hidden>DOUBLER</button>
+      <div class="info-ligne"><span>Mise en jeu</span><b id="mise-jeu">—</b></div>
+      <p class="petit-texte">But : approcher 21 sans dépasser.<br>
+        Blackjack (As + figure) payé <b>3 pour 2</b> · victoire payée <b>×2</b> · égalité remboursée.<br>
+        Le croupier tire jusqu'à 17. Doubler = mise ×2 et une seule carte.<br>
+        Raccourcis : <b>T</b> tirer · <b>R</b> rester · <b>D</b> doubler · <b>Espace</b> distribuer.</p>
+    </aside>
+    <section class="scene scene-bj" id="scene">
+      <div class="sabot-deco"><div class="carte-jeu dos"></div>sabot</div>
+      <div class="zone-main">
+        <h3>CROUPIER</h3>
+        <div class="cartes-main" id="cartes-croupier"></div>
+        <div class="valeur-bulle" id="val-croupier" hidden></div>
+      </div>
+      <div class="regle-tapis">BLACKJACK PAIE 3 POUR 2<br><small>Le croupier reste sur 17</small></div>
+      <div class="zone-main">
+        <div class="valeur-bulle" id="val-joueur" hidden></div>
+        <div class="cartes-main" id="cartes-joueur"></div>
+        <h3>TOI</h3>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="pied">Crédits fictifs uniquement — aucun argent réel.</footer>
+<script src="/static/commun.js"></script>
+<script src="/static/blackjack.js"></script>
+</body>
+</html>

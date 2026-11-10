@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mines – Néon Palace</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/jeux.css">
+</head>
+<body>
+<header id="entete" class="entete"></header>
+<main class="page-jeu">
+  <div class="jeu-titre"><a class="retour" href="/">← Lobby</a><h1 class="titre-or">MINES</h1></div>
+  <div class="disposition">
+    <aside class="panneau">
+      <div id="mise"></div>
+      <div>
+        <span class="etiquette">Nombre de bombes</span>
+        <select class="liste" id="nb-mines"></select>
+      </div>
+      <button class="btn-jouer" id="jouer">COMMENCER</button>
+      <div class="bloc-gains">
+        <div class="info-ligne"><span>Multiplicateur actuel</span><b id="mult">—</b></div>
+        <div class="info-ligne"><span>Prochain diamant</span><b id="suivant">—</b></div>
+        <div class="info-ligne"><span>Diamants trouvés</span><b id="trouves">0</b></div>
+        <span class="etiquette" style="margin:6px 0 0">Gain si tu encaisses</span>
+        <span class="gros" id="potentiel">0</span>
+      </div>
+      <p class="petit-texte">Trouve les 💎 sans tomber sur une 💣 ! Chaque diamant augmente le multiplicateur.
+        Encaisse quand tu veux… mais une bombe et tu perds tout.<br>Plus il y a de bombes, plus ça paie. Taux de retour : 97 %.</p>
+    </aside>
+    <section class="scene scene-mines" id="scene">
+      <div class="grille-mines" id="grille"></div>
+    </section>
+  </div>
+</main>
+<footer class="pied">Crédits fictifs uniquement — aucun argent réel.</footer>
+<script src="/static/commun.js"></script>
+<script src="/static/mines.js"></script>
+</body>
+</html>

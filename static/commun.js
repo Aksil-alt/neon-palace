@@ -98,6 +98,45 @@ class Sons {
 }
 const sons = new Sons();
 
+// ------------------------------------------------------------ stockage local (peut être bloqué)
+const memoire = {
+  lire(cle) { try { return localStorage.getItem(cle); } catch { return null; } },
+  ecrire(cle, v) { try { localStorage.setItem(cle, v); } catch { /* ignoré */ } },
+};
+
+// ------------------------------------------------------------ champ de mise (½, 2×, MAX)
+function champMise(conteneur, { cle, defaut = 10, min = 1, max = 5000 } = {}) {
+  conteneur.classList.add("champ-mise");
+  conteneur.innerHTML = `
+    <label>Mise</label>
+    <div class="champ-ligne">
+      <span class="piece-ico">🪙</span>
+      <input type="number" min="${min}" max="${max}" step="1" inputmode="numeric" aria-label="Mise">
+      <button type="button" data-f="0.5">½</button>
+      <button type="button" data-f="2">2×</button>
+      <button type="button" data-f="max">MAX</button>
+    </div>`;
+  const input = $("input", conteneur);
+  input.value = +memoire.lire(cle) || defaut;
+  const borner = () => {
+    const x = Math.max(min, Math.min(max, Math.floor(+input.value || min)));
+    input.value = x;
+    memoire.ecrire(cle, x);
+    return x;
+  };
+  input.addEventListener("change", borner);
+  $$("button", conteneur).forEach(b => b.onclick = () => {
+    sons.clic();
+    const f = b.dataset.f;
+    input.value = f === "max" ? Math.min(max, Casino.joueur ? Casino.joueur.credits : max) : Math.floor(+input.value * +f);
+    borner();
+  });
+  return {
+    get valeur() { return borner(); },
+    desactiver(oui) { input.disabled = oui; $$("button", conteneur).forEach(b => b.disabled = oui); },
+  };
+}
+
 // ------------------------------------------------------------ session + en-tête
 const Casino = {
   joueur: null,
@@ -156,6 +195,10 @@ const Casino = {
     if (credits > depart) { el.parentElement.classList.remove("hausse"); void el.offsetWidth; el.parentElement.classList.add("hausse"); }
     const r = $("#btn-recharger");
     if (r) r.hidden = credits >= 100;
+  },
+
+  ajusterSolde(delta) {
+    if (this.joueur) this.majSolde(this.joueur.credits + delta);
   },
 
   async recharger() {

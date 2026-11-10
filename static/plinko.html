@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plinko – Néon Palace</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/jeux.css">
+</head>
+<body>
+<header id="entete" class="entete"></header>
+<main class="page-jeu">
+  <div class="jeu-titre"><a class="retour" href="/">← Lobby</a><h1 class="titre-or">PLINKO</h1></div>
+  <div class="disposition">
+    <aside class="panneau">
+      <div id="mise"></div>
+      <div>
+        <span class="etiquette">Risque</span>
+        <div class="choix" id="risque">
+          <button data-r="faible">Faible</button><button data-r="moyen">Moyen</button><button data-r="eleve">Élevé</button>
+        </div>
+      </div>
+      <button class="btn-jouer" id="lacher">LÂCHER LA BILLE</button>
+      <div class="info-ligne"><span>Billes en jeu</span><b id="en-vol">0</b></div>
+      <p class="petit-texte">La bille rebondit sur 12 rangées de picots et tombe dans une case : ta mise est multipliée par la valeur de la case.
+        Les bords paient gros mais sont rares ! Tu peux lâcher plusieurs billes à la suite.<br>Taux de retour : environ 99 %. <b>Espace</b> = lâcher.</p>
+    </aside>
+    <section class="scene scene-plinko" id="scene">
+      <div class="derniers-plinko" id="derniers"></div>
+      <canvas id="toile" width="760" height="700"></canvas>
+    </section>
+  </div>
+</main>
+<footer class="pied">Crédits fictifs uniquement — aucun argent réel.</footer>
+<script src="/static/commun.js"></script>
+<script src="/static/plinko.js"></script>
+</body>
+</html>

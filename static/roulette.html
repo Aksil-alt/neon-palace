@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roulette – Néon Palace</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/jeux.css">
+</head>
+<body>
+<header id="entete" class="entete"></header>
+<main class="page-jeu">
+  <div class="jeu-titre"><a class="retour" href="/">← Lobby</a><h1 class="titre-or">ROULETTE</h1></div>
+  <div class="disposition">
+    <aside class="panneau">
+      <div><span class="etiquette">Valeur du jeton</span><div class="jetons-choix" id="jetons"></div></div>
+      <div class="mini-btns">
+        <button class="btn" id="annuler">↶ Annuler</button>
+        <button class="btn" id="effacer">✕ Effacer</button>
+        <button class="btn" id="doubler">×2 Doubler</button>
+        <button class="btn" id="rejouer">↻ Rejouer</button>
+      </div>
+      <div class="info-ligne"><span>Mise totale</span><b id="total">0</b></div>
+      <button class="btn-jouer or" id="tourner">TOURNER</button>
+      <div><span class="etiquette">Derniers numéros</span><div class="historique" id="hist"></div></div>
+      <p class="petit-texte">Clic sur le tapis = poser un jeton · clic droit = en retirer un.<br>
+        Numéro plein ×36 · Rouge/Noir, Pair/Impair, 1-18/19-36 ×2 · Douzaines et colonnes ×3.</p>
+    </aside>
+    <section class="scene scene-roulette" id="scene">
+      <div class="roue-zone"><svg id="roue" viewBox="-165 -165 330 330"></svg><div class="roue-numero" id="numero">?</div></div>
+      <div class="tapis-conteneur"><div class="tapis" id="tapis"></div></div>
+    </section>
+  </div>
+</main>
+<footer class="pied">Crédits fictifs uniquement — aucun argent réel.</footer>
+<script src="/static/commun.js"></script>
+<script src="/static/roulette.js"></script>
+</body>
+</html>

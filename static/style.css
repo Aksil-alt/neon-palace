@@ -616,6 +616,8 @@ section { scroll-margin-top: 90px; margin-bottom: 50px; }
   .hero { grid-template-columns: 1fr; }
   .hero-visuel { order: -1; }
   .nav { display: none; }
+  .logo { font-size: 21px; }
+  .solde { font-size: 15px; padding-left: 10px; }
   .pseudo, .txt-deco { display: none; }
   .ico-deco { display: inline; }
   #btn-deco { padding: 8px 10px; }

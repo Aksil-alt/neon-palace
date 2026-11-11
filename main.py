@@ -312,5 +312,7 @@ def plinko_lacher(d: LacherPlinko, request: Request):
 if __name__ == "__main__":
     import uvicorn
 
-    threading.Timer(1.5, lambda: webbrowser.open("http://127.0.0.1:8000")).start()
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    port = int(os.environ.get("PORT", 8000))
+    if "PORT" not in os.environ:  # sur ton PC : ouvre le navigateur tout seul
+        threading.Timer(1.5, lambda: webbrowser.open(f"http://127.0.0.1:{port}")).start()
+    uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=port)

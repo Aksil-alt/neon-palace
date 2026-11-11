@@ -1,0 +1,14 @@
+# Déploiement sur Render (offre gratuite) : Dashboard > New > Blueprint > choisir ce dépôt.
+services:
+  - type: web
+    name: neon-palace
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/classement
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: DATABASE_URL   # lien de connexion PostgreSQL (Neon), à coller dans Render
+        sync: false

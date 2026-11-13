@@ -56,7 +56,10 @@ def _connecter(response, joueur_id):
 
 
 def _public(j):
-    return {"pseudo": j["pseudo"], "credits": j["credits"]}
+    rep = {"pseudo": j["pseudo"], "credits": j["credits"]}
+    if j.get("admin"):
+        rep["admin"] = True
+    return rep
 
 
 def joueur_requis(request):
@@ -67,6 +70,15 @@ def joueur_requis(request):
     return j
 
 
+def _maintenance():
+    return db.reglage("maintenance") == "1"
+
+
+def _verifier_maintenance(j=None):
+    if _maintenance() and not (j and j["admin"]):
+        raise HTTPException(503, "Le site est en maintenance, reviens dans quelques minutes.")
+
+
 @app.post("/api/inscription")
 def inscription(d: Identifiants, response: Response):
     pseudo = d.pseudo.strip()
@@ -74,6 +86,8 @@ def inscription(d: Identifiants, response: Response):
         raise HTTPException(400, "Pseudo : 3 à 20 caractères (lettres, chiffres, _ ou -).")
     if len(d.mdp) < 6:
         raise HTTPException(400, "Mot de passe : 6 caractères minimum.")
+    if db.reglage("inscriptions_fermees") == "1":
+        raise HTTPException(403, "Les inscriptions sont fermées pour le moment.")
     try:
         joueur_id = db.creer_joueur(pseudo, d.mdp)
     except db.PseudoPris:
@@ -87,6 +101,8 @@ def connexion(d: Identifiants, response: Response):
     joueur_id = db.verifier(d.pseudo.strip(), d.mdp)
     if joueur_id is None:
         raise HTTPException(400, "Pseudo ou mot de passe incorrect.")
+    if db.est_banni(d.pseudo.strip()):
+        raise HTTPException(403, "Ce compte a été suspendu.")
     _connecter(response, joueur_id)
     return _public(db.joueur_par_id(joueur_id))
 
@@ -111,6 +127,7 @@ def moi(request: Request):
 def recharger(request: Request):
     with db.VERROU:
         j = joueur_requis(request)
+        _verifier_maintenance(j)
         if j["credits"] >= db.SEUIL_RECHARGE:
             raise HTTPException(400, f"Recharge possible sous {db.SEUIL_RECHARGE} crédits.")
         if any(isinstance(e, dict) and any(e.get(k) for k in ("fs", "atelier", "main", "partie"))
@@ -123,6 +140,11 @@ def recharger(request: Request):
 @app.get("/api/classement")
 def classement():
     return db.classement()
+
+
+@app.get("/api/annonce")
+def annonce():
+    return {"annonce": db.reglage("annonce"), "maintenance": _maintenance()}
 
 
 # ------------------------------------------------------------ La Hotte Magique
@@ -157,6 +179,7 @@ def _action(request, jeu, fonction, *args):
     (impossible de miser deux fois les mêmes crédits en cliquant très vite)."""
     with db.VERROU:
         j = joueur_requis(request)
+        _verifier_maintenance(j)
         etat = j["etat"].setdefault(jeu, {})
         try:
             credits, rep = fonction(etat, j["credits"], *args)
@@ -307,6 +330,157 @@ def plinko_infos():
 @app.post("/api/plinko/lacher")
 def plinko_lacher(d: LacherPlinko, request: Request):
     return _action(request, "plinko", plinko.lacher, d.mise, d.risque)[1]
+
+
+# ------------------------------------------------------------ panel organisateur (/admin)
+def admin_requis(request):
+    jeton = request.cookies.get("session")
+    j = db.joueur_par_jeton(jeton) if jeton else None
+    if j is None or not j["admin"]:
+        raise HTTPException(404, "Not Found")  # on ne révèle même pas que la page existe
+    return j
+
+
+def _cible(joueur_id):
+    j = db.joueur_par_id(joueur_id)
+    if j is None:
+        raise HTTPException(404, "Joueur introuvable.")
+    return j
+
+
+@app.get("/admin", include_in_schema=False)
+def page_admin(request: Request):
+    admin_requis(request)
+    return FileResponse(os.path.join(STATIC, "admin.html"))
+
+
+@app.get("/api/admin/stats", include_in_schema=False)
+def admin_stats(request: Request):
+    admin_requis(request)
+    return db.statistiques()
+
+
+@app.get("/api/admin/joueurs", include_in_schema=False)
+def admin_joueurs(request: Request, q: str = "", tri: str = "credits"):
+    admin_requis(request)
+    return db.liste_joueurs(q.strip()[:20], tri)
+
+
+@app.get("/api/admin/joueurs/{joueur_id}", include_in_schema=False)
+def admin_fiche(joueur_id: int, request: Request):
+    admin_requis(request)
+    return db.fiche_joueur(_cible(joueur_id)["id"])
+
+
+class Credits(BaseModel):
+    montant: int
+    mode: str = "ajouter"  # "ajouter" (peut être négatif) ou "fixer"
+
+
+@app.post("/api/admin/joueurs/{joueur_id}/credits", include_in_schema=False)
+def admin_credits(joueur_id: int, d: Credits, request: Request):
+    a = admin_requis(request)
+    with db.VERROU:
+        j = _cible(joueur_id)
+        nouveau = d.montant if d.mode == "fixer" else j["credits"] + d.montant
+        if not 0 <= nouveau <= 1_000_000_000:
+            raise HTTPException(400, "Le solde doit rester entre 0 et 1 000 000 000.")
+        db.modifier_credits(j["id"], nouveau)
+    db.journaliser(a["pseudo"], f"Solde de {j['pseudo']} : {j['credits']} → {nouveau}")
+    return {"credits": nouveau}
+
+
+class Bannir(BaseModel):
+    banni: bool
+
+
+@app.post("/api/admin/joueurs/{joueur_id}/bannir", include_in_schema=False)
+def admin_bannir(joueur_id: int, d: Bannir, request: Request):
+    a = admin_requis(request)
+    j = _cible(joueur_id)
+    if j["admin"]:
+        raise HTTPException(400, "Impossible de suspendre un organisateur.")
+    db.bannir(j["id"], d.banni)
+    db.journaliser(a["pseudo"], f"{'Suspension' if d.banni else 'Réactivation'} du compte {j['pseudo']}")
+    return {"banni": d.banni}
+
+
+class NouveauMdp(BaseModel):
+    mdp: str
+
+
+@app.post("/api/admin/joueurs/{joueur_id}/mdp", include_in_schema=False)
+def admin_mdp(joueur_id: int, d: NouveauMdp, request: Request):
+    a = admin_requis(request)
+    j = _cible(joueur_id)
+    if len(d.mdp) < 6:
+        raise HTTPException(400, "Mot de passe : 6 caractères minimum.")
+    db.changer_mdp(j["id"], d.mdp)
+    db.journaliser(a["pseudo"], f"Nouveau mot de passe pour {j['pseudo']}")
+    return {"ok": True}
+
+
+@app.post("/api/admin/joueurs/{joueur_id}/debloquer", include_in_schema=False)
+def admin_debloquer(joueur_id: int, request: Request):
+    a = admin_requis(request)
+    with db.VERROU:
+        j = _cible(joueur_id)
+        db.vider_etat(j["id"])
+    db.journaliser(a["pseudo"], f"Parties en cours de {j['pseudo']} réinitialisées")
+    return {"ok": True}
+
+
+@app.delete("/api/admin/joueurs/{joueur_id}", include_in_schema=False)
+def admin_supprimer(joueur_id: int, request: Request):
+    a = admin_requis(request)
+    j = _cible(joueur_id)
+    if j["admin"]:
+        raise HTTPException(400, "Impossible de supprimer un organisateur.")
+    db.supprimer_joueur(j["id"])
+    db.journaliser(a["pseudo"], f"Compte {j['pseudo']} supprimé")
+    return {"ok": True}
+
+
+@app.get("/api/admin/parties", include_in_schema=False)
+def admin_parties(request: Request, jeu: str | None = None, n: int = 60):
+    admin_requis(request)
+    return db.parties_recentes(max(1, min(n, 300)), jeu or None)
+
+
+class Reglages(BaseModel):
+    annonce: str = ""
+    maintenance: bool = False
+    inscriptions_fermees: bool = False
+
+
+@app.get("/api/admin/reglages", include_in_schema=False)
+def admin_reglages(request: Request):
+    admin_requis(request)
+    return {"annonce": db.reglage("annonce"), "maintenance": _maintenance(),
+            "inscriptions_fermees": db.reglage("inscriptions_fermees") == "1"}
+
+
+@app.post("/api/admin/reglages", include_in_schema=False)
+def admin_changer_reglages(d: Reglages, request: Request):
+    a = admin_requis(request)
+    avant = admin_reglages(request)
+    annonce_ = d.annonce.strip()[:300]
+    db.changer_reglage("annonce", annonce_)
+    db.changer_reglage("maintenance", "1" if d.maintenance else "0")
+    db.changer_reglage("inscriptions_fermees", "1" if d.inscriptions_fermees else "0")
+    if annonce_ != avant["annonce"]:
+        db.journaliser(a["pseudo"], f"Annonce : « {annonce_} »" if annonce_ else "Annonce retirée")
+    if d.maintenance != avant["maintenance"]:
+        db.journaliser(a["pseudo"], "Maintenance activée" if d.maintenance else "Maintenance désactivée")
+    if d.inscriptions_fermees != avant["inscriptions_fermees"]:
+        db.journaliser(a["pseudo"], "Inscriptions fermées" if d.inscriptions_fermees else "Inscriptions ouvertes")
+    return admin_reglages(request)
+
+
+@app.get("/api/admin/journal", include_in_schema=False)
+def admin_journal(request: Request):
+    admin_requis(request)
+    return db.journal()
 
 
 if __name__ == "__main__":

@@ -5,3 +5,4 @@ casino.db-*
 .idea/
 .venv/
 venv/
+.env

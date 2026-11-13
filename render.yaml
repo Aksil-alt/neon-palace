@@ -11,4 +11,5 @@ services:
       - key: PYTHON_VERSION
         value: 3.13.1
       - key: DATABASE_URL   # lien de connexion PostgreSQL (Neon), à coller dans Render
+        sync: false      - key: ADMINS
         sync: false

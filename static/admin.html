@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel organisateur – Néon Palace</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="page-admin">
+<aside class="barre">
+  <a href="/" class="logo">NÉON<span>PALACE</span></a>
+  <span class="etiquette-admin">PANEL ORGANISATEUR</span>
+  <nav class="menu">
+    <button data-vue="tableau" class="actif"><span>📊</span>Tableau de bord</button>
+    <button data-vue="joueurs"><span>👥</span>Joueurs</button>
+    <button data-vue="direct"><span>🔴</span>Parties en direct</button>
+    <button data-vue="reglages"><span>⚙️</span>Réglages du site</button>
+    <button data-vue="journal"><span>📜</span>Journal</button>
+  </nav>
+  <div class="barre-bas">
+    <div class="moi"><span class="avatar" id="moi-avatar">?</span><div><b id="moi-pseudo"></b><small>Organisateur</small></div></div>
+    <a class="btn petit" href="/">← Retour au casino</a>
+  </div>
+</aside>
+
+<main class="contenu">
+  <!-- ====================================================== tableau de bord -->
+  <section class="vue" id="vue-tableau">
+    <header class="vue-tete">
+      <div><h1>Tableau de bord</h1><p class="doux" id="maj-stats">Chargement…</p></div>
+      <button class="btn petit" id="rafraichir">↻ Actualiser</button>
+    </header>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="adm-carte">
+      <div class="adm-tete">
+        <h2>Activité des 14 derniers jours</h2>
+        <div class="segment" id="choix-mesure">
+          <button data-m="parties" class="actif">Parties</button>
+          <button data-m="mises">Mises</button>
+          <button data-m="profit">Profit maison</button>
+        </div>
+      </div>
+      <div class="graphe" id="graphe"></div>
+    </div>
+
+    <div class="adm-carte">
+      <h2>Performance par jeu</h2>
+      <div class="tableau-conteneur">
+        <table class="tableau">
+          <thead><tr><th>Jeu</th><th>Parties</th><th>Joueurs</th><th>Mises</th><th>Gains versés</th><th>Profit maison</th><th>Retour réel</th><th>Retour théorique</th></tr></thead>
+          <tbody id="par-jeu"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================== joueurs -->
+  <section class="vue" id="vue-joueurs" hidden>
+    <header class="vue-tete">
+      <div><h1>Joueurs</h1><p class="doux" id="nb-joueurs"></p></div>
+    </header>
+    <div class="filtres">
+      <input type="search" id="recherche" placeholder="🔍 Rechercher un pseudo…" maxlength="20">
+      <select id="tri">
+        <option value="credits">Trier : plus de crédits</option>
+        <option value="mises">Trier : plus gros miseurs</option>
+        <option value="actif">Trier : vus récemment</option>
+        <option value="recent">Trier : inscrits récemment</option>
+        <option value="pseudo">Trier : pseudo A→Z</option>
+      </select>
+    </div>
+    <div class="tableau-conteneur">
+      <table class="tableau cliquable">
+        <thead><tr><th>Joueur</th><th>Crédits</th><th>Parties</th><th>Misé</th><th>Résultat joueur</th><th>Inscrit</th><th>Vu</th></tr></thead>
+        <tbody id="liste-joueurs"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====================================================== direct -->
+  <section class="vue" id="vue-direct" hidden>
+    <header class="vue-tete">
+      <div><h1>Parties en direct <span class="point-direct"></span></h1><p class="doux">Mise à jour toutes les 4 secondes</p></div>
+      <select id="filtre-jeu">
+        <option value="">Tous les jeux</option>
+      </select>
+    </header>
+    <div class="tableau-conteneur">
+      <table class="tableau">
+        <thead><tr><th>Heure</th><th>Joueur</th><th>Jeu</th><th>Type</th><th>Mise</th><th>Gain</th><th>Multi.</th></tr></thead>
+        <tbody id="liste-direct"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====================================================== réglages -->
+  <section class="vue" id="vue-reglages" hidden>
+    <header class="vue-tete"><div><h1>Réglages du site</h1><p class="doux">S'applique tout de suite à tous les joueurs.</p></div></header>
+    <form class="adm-carte reglages" id="form-reglages">
+      <label class="champ">
+        <b>📣 Annonce affichée en haut du site</b>
+        <small>Laisse vide pour ne rien afficher. 300 caractères maximum.</small>
+        <textarea name="annonce" maxlength="300" rows="3" placeholder="Ex. : Tournoi Crash ce soir à 21 h, le meilleur multiplicateur gagne !"></textarea>
+      </label>
+      <label class="interrupteur">
+        <input type="checkbox" name="maintenance">
+        <span class="glissiere"></span>
+        <div><b>🛠️ Mode maintenance</b><small>Les joueurs ne peuvent plus jouer (toi si). Un bandeau les prévient.</small></div>
+      </label>
+      <label class="interrupteur">
+        <input type="checkbox" name="inscriptions_fermees">
+        <span class="glissiere"></span>
+        <div><b>🚫 Fermer les inscriptions</b><small>Plus personne ne peut créer de compte.</small></div>
+      </label>
+      <div><button class="btn btn-rose" type="submit">Enregistrer</button></div>
+    </form>
+  </section>
+
+  <!-- ====================================================== journal -->
+  <section class="vue" id="vue-journal" hidden>
+    <header class="vue-tete"><div><h1>Journal</h1><p class="doux">Tout ce qui a été fait depuis ce panel.</p></div></header>
+    <ul class="journal" id="liste-journal"></ul>
+  </section>
+</main>
+
+<!-- ====================================================== fiche joueur (panneau latéral) -->
+<div class="voile" id="voile" hidden></div>
+<aside class="fiche" id="fiche" hidden></aside>
+
+<script src="/static/commun.js"></script>
+<script src="/static/admin.js"></script>
+</body>
+</html>

@@ -144,7 +144,32 @@ const Casino = {
   async init() {
     try { this.joueur = await API("/api/moi"); } catch { this.joueur = null; }
     this.dessinerEntete();
+    this.afficherAnnonce();
     return this.joueur;
+  },
+
+  // Bandeau en haut de page : annonce de l'organisateur et/ou maintenance.
+  async afficherAnnonce() {
+    let r;
+    try { r = await API("/api/annonce"); } catch { return; }
+    const entete = $("#entete");
+    if (!entete) return;
+    const ajouter = (texte, classe, cle) => {
+      if (cle && memoire.lire("annonce-fermee") === cle) return;
+      const b = document.createElement("div");
+      b.className = "annonce-site " + classe;
+      b.textContent = texte;
+      if (cle) {
+        const x = document.createElement("button");
+        x.textContent = "✕";
+        x.setAttribute("aria-label", "Fermer");
+        x.onclick = () => { memoire.ecrire("annonce-fermee", cle); b.remove(); };
+        b.append(x);
+      }
+      entete.before(b);
+    };
+    if (r.maintenance) ajouter("🛠️ Le site est en maintenance : les jeux sont en pause quelques minutes.", "maintenance");
+    if (r.annonce) ajouter("📣 " + r.annonce, "", r.annonce);
   },
 
   dessinerEntete() {
@@ -156,6 +181,7 @@ const Casino = {
       <nav class="nav">
         <a href="/#jeux">Jeux</a>
         <a href="/#classement">Classement</a>
+        ${j && j.admin ? `<a href="/admin" class="lien-admin">⚙️ Panel</a>` : ""}
       </nav>
       <div class="espace"></div>
       ${j ? `

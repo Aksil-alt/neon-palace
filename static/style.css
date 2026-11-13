@@ -615,7 +615,7 @@ section { scroll-margin-top: 90px; margin-bottom: 50px; }
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; }
   .hero-visuel { order: -1; }
-  .nav { display: none; }
+  .nav a:not(.lien-admin) { display: none; }
   .logo { font-size: 21px; }
   .solde { font-size: 15px; padding-left: 10px; }
   .pseudo, .txt-deco { display: none; }
@@ -631,3 +631,12 @@ section { scroll-margin-top: 90px; margin-bottom: 50px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Lien du panel organisateur + bandeau d'annonce */
+.lien-admin { color: var(--or) !important; }
+.annonce-site {
+  position: relative; z-index: 5; text-align: center; padding: 9px 44px 9px 16px; font-weight: 600; font-size: 14px;
+  background: linear-gradient(90deg, #6a1bb3, #b3006b); color: #fff;
+}
+.annonce-site.maintenance { background: linear-gradient(90deg, #8a5a00, #b33a00); }
+.annonce-site button { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; color: #fff; opacity: .8; }

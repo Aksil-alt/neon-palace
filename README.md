@@ -4,6 +4,10 @@ Casino de **démonstration** en crédits fictifs : aucun argent réel, rien à a
 
 **Voir le site : https://neon-palace.onrender.com** (hébergement gratuit : compter environ une minute au premier chargement)
 
+![Accueil](docs/accueil.png)
+
+![La Hotte Magique](docs/hotte-magique.png)
+
 ## Jeux
 - **La Hotte Magique** : machine à sous de Noël (5×3, 10 lignes) avec tours gratuits à multiplicateur, atelier à cadeaux et menu d'achat de bonus
 - Roulette, Blackjack, Crash, Mines et Plinko
